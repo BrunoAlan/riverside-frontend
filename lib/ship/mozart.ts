@@ -26,7 +26,8 @@ import type { Ship } from './types';
 export const AMENITIES_PREVIEW_COUNT = 7;
 
 const MOZART_EXTERIOR =
-  'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-060.webp';
+  'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/WBC_3_08.08.2022_Danube-Knee_Hungary.webp';
+// 'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-060.webp';
 const MOZART_SPA_HERO =
   'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-027.webp';
 const MOZART_POOL =
@@ -62,15 +63,15 @@ export const RIVERSIDE_MOZART: Ship = {
       id: 'culinary',
       label: 'Culinary experiences',
       cardImage: MOZART_WATERSIDE,
-      heroImage: MOZART_EXTERIOR,
+      heroImage:
+        'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-060.webp',
+
       sections: [
         {
           id: 'first_class_cuisine',
           title: 'First-class cuisine on the Mozart',
           text: "Luxury means having a choice. On the Riverside Mozart, the choice is yours. Four different restaurants offer genuine culinary perfection and variety. With the ship's gentle passage, the onboard specialties change, reflecting the flavors of each region – always accompanied by a selection of fine wines.",
-          images: [
-            'https://riverside-cruises.com/assets/local/Crew/_600xAUTO_crop_center-center_none/74675/Danijel_Vukelic-FB%E2%80%93Riverside-Manager_Mozart.webp',
-          ],
+          images: [],
         },
         {
           id: 'waterside_restaurant',
