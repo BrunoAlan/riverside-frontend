@@ -19,8 +19,14 @@ import type { Ship } from './types';
 // our own `label`), so only the remaining sections appear here. Source titles
 // shaped "KICKER / TITLE" are split into `kicker` + `title`.
 //
-// The gallery, the ship copy, and the amenities come from the design, not the
-// JSONs. None of this travels on the wire — see docs/contracts/ship-details.md.
+// The gallery, the ship copy, and the first seven amenities come from the
+// design, not the JSONs. The four amenities after those — sauna, fitness,
+// spa treatments, hair salon — were derived from what the spa JSON describes in
+// prose, so that "View all amenities" has something to reveal; they are not from
+// an official Riverside amenity list, and are the first thing to replace when
+// one exists.
+//
+// None of this travels on the wire — see docs/contracts/ship-details.md.
 
 /** How many amenities the card shows before "View all amenities". */
 export const AMENITIES_PREVIEW_COUNT = 7;
