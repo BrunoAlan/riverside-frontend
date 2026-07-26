@@ -4,6 +4,7 @@ import type {
   Destination,
   DestinationImage,
   ItineraryFull,
+  ShipExperienceId,
 } from './commands';
 
 export type PackageCell =
@@ -21,7 +22,7 @@ export type PackageOption = {
   cells: Record<string, PackageCell>; // keyed by feature.id
 };
 
-export type ItineraryTab = 'overview' | 'excursions';
+export type ItineraryTab = 'overview' | 'excursions' | 'ship_details';
 
 export type UiView =
   | { type: 'start' }
@@ -35,6 +36,9 @@ export type UiView =
       activeTab?: ItineraryTab;
       detailCityId?: string;
       detailExperienceId?: string;
+      // Which onboard experience document is open in the Ship details tab.
+      // In the store rather than component state so ui-commands can drive it.
+      detailShipExperienceId?: ShipExperienceId;
     }
   | { type: 'compare_itinerary'; options: ItineraryFull[] }
   | { type: 'cabin_selection'; cabins: Cabin[]; detailCabinId?: string }
