@@ -25,7 +25,10 @@ export function ShipExperienceModal({ experience, onClose }: ShipExperienceModal
       {experience && (
         <DialogPrimitive.Content
           onInteractOutside={(event) => event.preventDefault()}
-          className="bg-beige-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 absolute inset-0 z-30 overflow-y-auto outline-none"
+          // Inset rather than edge-to-edge so the document reads as a sheet over
+          // the panel. `left-18` clears the chat controls column, the same lane
+          // the panel underneath keeps free.
+          className="bg-beige-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 absolute top-6 right-6 bottom-6 left-18 z-30 overflow-y-auto rounded-3xl shadow-2xl outline-none"
         >
           <div className="relative h-72 w-full shrink-0">
             <Image
@@ -43,7 +46,7 @@ export function ShipExperienceModal({ experience, onClose }: ShipExperienceModal
               <XIcon size={18} />
             </DialogPrimitive.Close>
           </div>
-          <div className="mx-auto flex max-w-[1100px] flex-col gap-12 p-8 pl-18">
+          <div className="mx-auto flex max-w-[1100px] flex-col gap-12 p-8">
             <DialogPrimitive.Title className="font-display text-primary text-4xl">
               {experience.label}
             </DialogPrimitive.Title>
