@@ -81,14 +81,15 @@ applied once at transcription time:
   ATELIER"` → `kicker: "The aroma of fine coffee"`, `title: "At the Atelier"`.
   Titles without `/` become the title, `kicker` stays undefined.
 - **Section `id`** is a stable snake_case slug of the title (`waterside_restaurant`,
-  `at_the_atelier`, `packages`), unique within its experience.
+  `at_the_atelier`, `cove_bar`), unique within its experience.
 - Titles are transcribed in sentence/title case, not the JSON's ALL CAPS — casing
   for display is decided in the data, not with CSS.
 
-That yields 8 sections for culinary (Waterside, Atelier, Blue Bar & Grill, Vintage
-Room, Cove Bar, Vista Grill & Bar, Packages, plus the first-class-cuisine intro
-section) and 4 for spa/fitness (aboard the Mozart, Indoor Pool & Jacuzzi, Sauna &
-Fitness, Body Treatments).
+That yields 7 sections for culinary (first-class cuisine, Waterside, Atelier, Blue
+Bar & Grill, Vintage Room, Cove Bar, Vista Grill & Bar) and 4 for spa/fitness
+(aboard the Mozart, Indoor Pool & Jacuzzi, Sauna & Fitness, Body Treatments) — 11
+in total. Only one of them, the spa intro "aboard the Mozart", has no images;
+every other section has one, two, or three.
 
 `gallery`, `description`/`descriptionRest`, and `amenities` are **not** in the
 JSONs. They are transcribed from the design: the ship copy ("A getaway on the
@@ -231,7 +232,7 @@ Per `conventions/testing.md`, only `lib/**/*.test.ts` is collected.
   `ship_details` clears the open document.
 - `lib/ship/mozart.test.ts` — invariants of the transcribed data: section ids
   unique per experience, every experience has at least one section, every image
-  URL is `https`. Cheap insurance against a typo across 12 hand-copied sections.
+  URL is `https`. Cheap insurance against a typo across 11 hand-copied sections.
 
 ### Dev panel — `lib/dev/mocks.ts`
 
