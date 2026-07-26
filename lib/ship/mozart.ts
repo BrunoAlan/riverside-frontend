@@ -27,7 +27,8 @@ export const AMENITIES_PREVIEW_COUNT = 7;
 
 const MOZART_EXTERIOR =
   'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/WBC_3_08.08.2022_Danube-Knee_Hungary.webp';
-// 'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-060.webp';
+const MOZART_AT_SEA =
+  'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-060.webp';
 const MOZART_SPA_HERO =
   'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-027.webp';
 const MOZART_POOL =
@@ -63,9 +64,7 @@ export const RIVERSIDE_MOZART: Ship = {
       id: 'culinary',
       label: 'Culinary experiences',
       cardImage: MOZART_WATERSIDE,
-      heroImage:
-        'https://riverside-cruises.com/assets/local/Mozart/_1280xAUTO_crop_center_90_none/ADCrystalMozartOct2016-060.webp',
-
+      heroImage: MOZART_AT_SEA,
       sections: [
         {
           id: 'first_class_cuisine',
