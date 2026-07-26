@@ -6,6 +6,7 @@ import { type ItineraryTab, ItineraryTabs } from '@/components/panels/itinerary/
 import { PanelMap } from '@/components/panels/map/panel-map';
 import { ShipDetailsPanel } from '@/components/panels/ship/ship-details-panel';
 import { useFrontendIntent } from '@/hooks/use-frontend-intent';
+import type { ShipExperienceId } from '@/lib/agent-ui/commands';
 import { useSetItineraryTabFromUser, useSetViewFromUser } from '@/lib/agent-ui/hooks';
 import type { UiView } from '@/lib/agent-ui/ui-view-types';
 import { cn } from '@/lib/shadcn/utils';
@@ -18,12 +19,12 @@ export function ItineraryPanel({ view }: ItineraryPanelProps) {
   const setItineraryTab = useSetItineraryTabFromUser();
   const setViewFromUser = useSetViewFromUser();
   const sendIntent = useFrontendIntent();
-  const { itinerary, detailCityId, detailExperienceId } = view;
+  const { itinerary, detailCityId, detailExperienceId, detailShipExperienceId } = view;
   const activeTab = view.activeTab ?? 'overview';
 
-  // Switching to Excursions with a city detail open silently collapses it —
-  // this is tab-switch cleanup, not a user action on the itinerary, so it
-  // sends no explore/close intent of its own.
+  // Leaving Overview with a city detail open silently collapses it — this is
+  // tab-switch cleanup, not a user action on the itinerary, so it sends no
+  // explore/close intent of its own.
   //
   // The intent below is edge-triggered here, on a real user tab change. It must
   // never move to an effect on `activeTab`: an agent-driven switch would echo
@@ -74,6 +75,33 @@ export function ItineraryPanel({ view }: ItineraryPanelProps) {
     ]
   );
 
+  // Local open/close over data already in the view — the exception
+  // conventions/frontend-intents.md grants. The intent is context for the agent,
+  // not a request: the panel does not wait for a command to move.
+  const handleOpenShipExperience = useCallback(
+    (id: ShipExperienceId) => {
+      setViewFromUser({
+        type: 'itinerary',
+        itinerary,
+        activeTab: 'ship_details',
+        detailShipExperienceId: id,
+      });
+      void sendIntent('explore_ship_experience', {
+        entities: { experience_id: id },
+        userMessage: `User opened the ${id} document`,
+      });
+    },
+    [itinerary, setViewFromUser, sendIntent]
+  );
+
+  const handleCloseShipExperience = useCallback(() => {
+    setViewFromUser({ type: 'itinerary', itinerary, activeTab: 'ship_details' });
+    void sendIntent('view_ship_details', {
+      entities: { itinerary_name: itinerary?.name },
+      userMessage: 'User closed the ship experience document',
+    });
+  }, [itinerary, setViewFromUser, sendIntent]);
+
   return (
     <div className="absolute inset-0">
       <div
@@ -98,7 +126,11 @@ export function ItineraryPanel({ view }: ItineraryPanelProps) {
         )}
         inert={activeTab !== 'ship_details'}
       >
-        <ShipDetailsPanel />
+        <ShipDetailsPanel
+          openExperienceId={detailShipExperienceId}
+          onOpenExperience={handleOpenShipExperience}
+          onCloseExperience={handleCloseShipExperience}
+        />
       </div>
       <div className="absolute top-6 left-6 z-20">
         <ItineraryTabs value={activeTab} onChange={handleTabChange} />

@@ -2,13 +2,28 @@
 
 import { useState } from 'react';
 import { ShipAmenitiesCard } from '@/components/panels/ship/ship-amenities-card';
+import { ShipExperienceModal } from '@/components/panels/ship/ship-experience-modal';
+import { ShipExperiencesCard } from '@/components/panels/ship/ship-experiences-card';
 import { ShipGallery } from '@/components/panels/ship/ship-gallery';
 import { Button } from '@/components/ui/button';
+import type { ShipExperienceId } from '@/lib/agent-ui/commands';
 import { RIVERSIDE_MOZART } from '@/lib/ship/mozart';
 
-export function ShipDetailsPanel() {
+type ShipDetailsPanelProps = {
+  openExperienceId: ShipExperienceId | undefined;
+  onOpenExperience: (id: ShipExperienceId) => void;
+  onCloseExperience: () => void;
+};
+
+export function ShipDetailsPanel({
+  openExperienceId,
+  onOpenExperience,
+  onCloseExperience,
+}: ShipDetailsPanelProps) {
   const ship = RIVERSIDE_MOZART;
   const [readMore, setReadMore] = useState(false);
+  const openExperience =
+    ship.experiences.find((experience) => experience.id === openExperienceId) ?? null;
 
   return (
     // The root stays a non-scrolling positioning context so the document modal
@@ -17,7 +32,10 @@ export function ShipDetailsPanel() {
     <div className="relative h-full w-full overflow-hidden">
       {/* pt-20 clears the tab pill bar; pl-18 clears the chat controls column at
           the bottom left — the same clearance ExcursionsPanel uses. */}
-      <div className="flex h-full gap-4 overflow-y-auto pt-20 pr-6 pb-6 pl-18">
+      <div
+        className="flex h-full gap-4 overflow-y-auto pt-20 pr-6 pb-6 pl-18"
+        inert={openExperience != null}
+      >
         <div className="flex min-w-0 flex-[2] flex-col gap-4">
           <div className="h-80 shrink-0">
             <ShipGallery images={ship.gallery} alt={ship.name} />
@@ -39,8 +57,10 @@ export function ShipDetailsPanel() {
         </div>
         <div className="flex w-[380px] shrink-0 flex-col gap-4">
           <ShipAmenitiesCard amenities={ship.amenities} />
+          <ShipExperiencesCard experiences={ship.experiences} onOpen={onOpenExperience} />
         </div>
       </div>
+      <ShipExperienceModal experience={openExperience} onClose={onCloseExperience} />
     </div>
   );
 }
