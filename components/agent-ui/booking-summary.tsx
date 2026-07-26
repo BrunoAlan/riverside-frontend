@@ -158,7 +158,7 @@ export function BookingSummaryContainer() {
   if (summary === null) return null;
 
   return (
-    <div className="flex justify-end px-18 pb-4">
+    <div className="flex justify-end px-18 py-4">
       <BookingSummary summary={summary} />
     </div>
   );
