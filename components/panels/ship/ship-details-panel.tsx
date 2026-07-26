@@ -66,7 +66,12 @@ export function ShipDetailsPanel({
           <ShipExperiencesCard experiences={ship.experiences} onOpen={onOpenExperience} />
         </div>
       </div>
-      <ShipExperienceModal experience={openExperience} onClose={onCloseExperience} />
+      <ShipExperienceModal
+        experiences={ship.experiences}
+        experience={openExperience}
+        onSelect={onOpenExperience}
+        onClose={onCloseExperience}
+      />
     </div>
   );
 }

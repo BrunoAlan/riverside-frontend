@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { XIcon } from '@phosphor-icons/react';
 // Radix dialog primitives directly, not the shadcn Dialog wrapper: that wrapper
@@ -8,14 +9,33 @@ import { XIcon } from '@phosphor-icons/react';
 // modal={false} — keeping the chat dock and voice input interactive.
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ShipExperienceSection } from '@/components/panels/ship/ship-experience-section';
+import type { ShipExperienceId } from '@/lib/agent-ui/commands';
+import { cn } from '@/lib/shadcn/utils';
 import type { ShipExperience } from '@/lib/ship/types';
 
 type ShipExperienceModalProps = {
+  /** Every document, for the switcher. */
+  experiences: ShipExperience[];
   experience: ShipExperience | null;
+  onSelect: (id: ShipExperienceId) => void;
   onClose: () => void;
 };
 
-export function ShipExperienceModal({ experience, onClose }: ShipExperienceModalProps) {
+export function ShipExperienceModal({
+  experiences,
+  experience,
+  onSelect,
+  onClose,
+}: ShipExperienceModalProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const openId = experience?.id;
+
+  // Switching documents keeps the same scroll container mounted, so without this
+  // the reader lands wherever they were in the previous one.
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+  }, [openId]);
+
   return (
     <DialogPrimitive.Root
       open={experience != null}
@@ -34,6 +54,7 @@ export function ShipExperienceModal({ experience, onClose }: ShipExperienceModal
             className="animate-in fade-in-0 bg-primary/25 pointer-events-none absolute inset-0 z-30 backdrop-blur-md duration-200"
           />
           <DialogPrimitive.Content
+            ref={contentRef}
             onInteractOutside={(event) => event.preventDefault()}
             // Inset rather than edge-to-edge so the document reads as a sheet over
             // the panel. `left-18` clears the chat controls column, the same lane
@@ -56,7 +77,31 @@ export function ShipExperienceModal({ experience, onClose }: ShipExperienceModal
                 <XIcon size={18} />
               </DialogPrimitive.Close>
             </div>
-            <div className="mx-auto flex max-w-[1100px] flex-col gap-12 p-8">
+            {/* Sticky so the other document stays one tap away from anywhere in
+                a seven-section read. Opaque background: the sections scroll
+                underneath it. */}
+            <div className="bg-beige-200 sticky top-0 z-10 flex gap-2 px-8 py-3">
+              {experiences.map((item) => {
+                const active = item.id === experience.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={active ? 'true' : undefined}
+                    onClick={() => !active && onSelect(item.id)}
+                    className={cn(
+                      'cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-colors',
+                      active
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-beige-300 hover:bg-beige-400/40 text-primary'
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mx-auto flex max-w-[1100px] flex-col gap-12 p-8 pt-4">
               <DialogPrimitive.Title className="font-display text-primary text-4xl">
                 {experience.label}
               </DialogPrimitive.Title>
