@@ -37,6 +37,9 @@ El usuario abrió un documento.
 
 ## 2. Comandos que el backend emite
 
+> **Ambos comandos se ignoran si la vista actual no es `itinerary`** (se
+> registra el `correlationId` y nada más).
+
 ### `show_itinerary_tab`
 
 ```json
@@ -66,9 +69,6 @@ documento abierto; salir de `overview` colapsa el detalle de ciudad.
 > quiere abrir un documento, tiene que mandar `show_itinerary_tab` con
 > `ship_details` en el mismo batch. Es el mismo comportamiento que
 > `show_cabin_detail`.
-
-> Si la vista actual no es `itinerary`, el comando se ignora (se registra el
-> `correlationId` y nada más).
 
 ## 3. Tabla resumen
 
