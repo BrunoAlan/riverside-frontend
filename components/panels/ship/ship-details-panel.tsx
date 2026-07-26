@@ -34,7 +34,7 @@ export function ShipDetailsPanel({
       {/* pt-20 clears the tab pill bar; pl-18 clears the chat controls column at
           the bottom left — the same clearance ExcursionsPanel uses. */}
       <div
-        className="flex h-full gap-4 overflow-y-auto pt-20 pr-6 pb-6 pl-18"
+        className="scrollbar-hide flex h-full gap-4 overflow-y-auto pt-20 pr-6 pb-6 pl-18"
         inert={openExperience != null}
       >
         {/* self-start keeps the card hugging its content instead of stretching to
