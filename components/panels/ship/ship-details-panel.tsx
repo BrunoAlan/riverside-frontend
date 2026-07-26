@@ -6,6 +6,7 @@ import { ShipExperienceModal } from '@/components/panels/ship/ship-experience-mo
 import { ShipExperiencesCard } from '@/components/panels/ship/ship-experiences-card';
 import { ShipGallery } from '@/components/panels/ship/ship-gallery';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import type { ShipExperienceId } from '@/lib/agent-ui/commands';
 import { RIVERSIDE_MOZART } from '@/lib/ship/mozart';
 
@@ -36,7 +37,9 @@ export function ShipDetailsPanel({
         className="flex h-full gap-4 overflow-y-auto pt-20 pr-6 pb-6 pl-18"
         inert={openExperience != null}
       >
-        <div className="flex min-w-0 flex-[2] flex-col gap-4">
+        {/* self-start keeps the card hugging its content instead of stretching to
+            the panel height, the way the amenities and experiences cards do. */}
+        <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-[2] flex-col gap-4 self-start rounded-2xl p-5 shadow-none">
           <div className="h-80 shrink-0">
             <ShipGallery images={ship.gallery} alt={ship.name} />
           </div>
@@ -54,7 +57,7 @@ export function ShipDetailsPanel({
           >
             {readMore ? 'Read less' : 'Read more'}
           </Button>
-        </div>
+        </Card>
         <div className="flex w-[380px] shrink-0 flex-col gap-4">
           <ShipAmenitiesCard amenities={ship.amenities} />
           <ShipExperiencesCard experiences={ship.experiences} onOpen={onOpenExperience} />
