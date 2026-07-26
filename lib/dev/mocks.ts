@@ -346,6 +346,15 @@ export const VIEW_MOCKS: Record<UiView['type'], ViewMock[]> = {
         detailCityId: 'vienna',
       },
     },
+    {
+      id: 'ship_details',
+      label: 'Ship details tab',
+      view: {
+        type: 'itinerary',
+        itinerary: danubeLegends,
+        activeTab: 'ship_details',
+      },
+    },
   ],
   compare_itinerary: [
     {
