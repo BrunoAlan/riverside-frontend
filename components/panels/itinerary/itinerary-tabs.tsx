@@ -14,6 +14,7 @@ type ItineraryTabsProps = {
 const TABS: { value: ItineraryTab; label: string }[] = [
   { value: 'overview', label: 'Overview' },
   { value: 'excursions', label: 'Excursions' },
+  { value: 'ship_details', label: 'Ship details' },
 ];
 
 export function ItineraryTabs({ value, onChange }: ItineraryTabsProps) {

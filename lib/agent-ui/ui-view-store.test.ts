@@ -1282,4 +1282,156 @@ describe('ui-view-store', () => {
       expect(s.lastCorrelationId).toBe('bf8');
     });
   });
+
+  describe('applyCommand(show_ship_experience)', () => {
+    it('opens the experience document and marks the source as agent', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        activeTab: 'ship_details',
+      });
+
+      store.getState().applyCommand({
+        type: 'show_ship_experience',
+        correlationId: 'se1',
+        payload: { experience_id: 'culinary' },
+      });
+
+      const { view, source } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.detailShipExperienceId).toBe('culinary');
+      expect(source).toBe('agent');
+    });
+
+    it('closes the document on a null experience_id', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        activeTab: 'ship_details',
+        detailShipExperienceId: 'culinary',
+      });
+
+      store.getState().applyCommand({
+        type: 'show_ship_experience',
+        correlationId: 'se2',
+        payload: { experience_id: null },
+      });
+
+      const { view } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.detailShipExperienceId).toBeUndefined();
+    });
+
+    it('leaves the tab alone — it never navigates on its own', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        activeTab: 'overview',
+      });
+
+      store.getState().applyCommand({
+        type: 'show_ship_experience',
+        correlationId: 'se3',
+        payload: { experience_id: 'spa_fitness' },
+      });
+
+      const { view } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.activeTab).toBe('overview');
+      expect(view.detailShipExperienceId).toBe('spa_fitness');
+    });
+
+    it('leaves a non-itinerary view untouched', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({ type: 'start' });
+
+      store.getState().applyCommand({
+        type: 'show_ship_experience',
+        correlationId: 'se4',
+        payload: { experience_id: 'culinary' },
+      });
+
+      expect(store.getState().view).toEqual({ type: 'start' });
+    });
+  });
+
+  describe('leaving the ship details tab', () => {
+    it('closes the open document when the agent switches tabs', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        activeTab: 'ship_details',
+        detailShipExperienceId: 'culinary',
+      });
+
+      store.getState().applyCommand({
+        type: 'show_itinerary_tab',
+        correlationId: 'c10',
+        payload: { tab: 'excursions' },
+      });
+
+      const { view } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.detailShipExperienceId).toBeUndefined();
+    });
+
+    it('keeps the open document when the agent re-sends the same tab', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        activeTab: 'ship_details',
+        detailShipExperienceId: 'culinary',
+      });
+
+      store.getState().applyCommand({
+        type: 'show_itinerary_tab',
+        correlationId: 'c11',
+        payload: { tab: 'ship_details' },
+      });
+
+      const { view } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.detailShipExperienceId).toBe('culinary');
+    });
+
+    it('closes the open document when the user switches tabs', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        activeTab: 'ship_details',
+        detailShipExperienceId: 'spa_fitness',
+      });
+
+      store.getState().setItineraryTabFromUser('overview');
+
+      const { view } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.detailShipExperienceId).toBeUndefined();
+    });
+
+    it('collapses an open city detail when the agent moves to ship details', () => {
+      const store = createUiViewStore();
+      store.getState().setViewFromUser({
+        type: 'itinerary',
+        itinerary: undefined,
+        detailCityId: 'vienna',
+      });
+
+      store.getState().applyCommand({
+        type: 'show_itinerary_tab',
+        correlationId: 'c12',
+        payload: { tab: 'ship_details' },
+      });
+
+      const { view } = store.getState();
+      if (view.type !== 'itinerary') throw new Error('expected itinerary view');
+      expect(view.detailCityId).toBeUndefined();
+    });
+  });
 });

@@ -161,7 +161,19 @@ const ShowExperienceDetail = Base.extend({
 
 const ShowItineraryTab = Base.extend({
   type: z.literal('show_itinerary_tab'),
-  payload: z.object({ tab: z.enum(['overview', 'excursions']) }),
+  payload: z.object({ tab: z.enum(['overview', 'excursions', 'ship_details']) }),
+});
+
+// Which onboard experience document is open in the Ship details tab. The payload
+// carries an identifier only: the content itself is mocked in the frontend
+// (lib/ship/mozart.ts), so the backend never sends copy or image URLs.
+export const ShipExperienceId = z.enum(['culinary', 'spa_fitness']);
+export type ShipExperienceId = z.infer<typeof ShipExperienceId>;
+
+const ShowShipExperience = Base.extend({
+  type: z.literal('show_ship_experience'),
+  // `null` closes the open document, like show_cabin_detail / show_experience_detail.
+  payload: z.object({ experience_id: ShipExperienceId.nullable() }),
 });
 
 const nstr = z.string().nullable();
@@ -312,6 +324,7 @@ export const UiCommand = z.discriminatedUnion('type', [
   ShowCityDetail,
   ShowExperienceDetail,
   ShowItineraryTab,
+  ShowShipExperience,
   AddCabinToBasket,
   AddExperienceToBasket,
   SyncItineraryExperiences,

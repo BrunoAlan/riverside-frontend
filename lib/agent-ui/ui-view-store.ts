@@ -193,13 +193,35 @@ export function createUiViewStore() {
                     view: {
                       ...state.view,
                       activeTab: cmd.payload.tab,
-                      // Leaving Overview collapses any open city detail, matching
-                      // what a user tap on the tab does (itinerary-panel.tsx).
-                      // Without this the same transition would leave different
-                      // state depending on who triggered it, and the card would
-                      // still be open when the user came back.
+                      // Leaving Overview collapses any open city detail, and
+                      // leaving Ship details closes any open experience
+                      // document — matching what a user tap on the tab does
+                      // (itinerary-panel.tsx). Without this the same transition
+                      // would leave different state depending on who triggered
+                      // it, and the detail would still be open on return.
                       detailCityId:
-                        cmd.payload.tab === 'excursions' ? undefined : state.view.detailCityId,
+                        cmd.payload.tab === 'overview' ? state.view.detailCityId : undefined,
+                      detailShipExperienceId:
+                        cmd.payload.tab === 'ship_details'
+                          ? state.view.detailShipExperienceId
+                          : undefined,
+                    },
+                    hint: null,
+                    source: 'agent',
+                    lastCorrelationId: cmd.correlationId,
+                  };
+                }
+                case 'show_ship_experience': {
+                  if (state.view.type !== 'itinerary') {
+                    return { source: 'agent', lastCorrelationId: cmd.correlationId };
+                  }
+                  // Deliberately does not switch tabs: the backend pairs this
+                  // with show_itinerary_tab in the same batch when it needs to,
+                  // exactly like show_cabin_detail.
+                  return {
+                    view: {
+                      ...state.view,
+                      detailShipExperienceId: cmd.payload.experience_id ?? undefined,
                     },
                     hint: null,
                     source: 'agent',
@@ -355,7 +377,14 @@ export function createUiViewStore() {
             (state) =>
               state.view.type === 'itinerary'
                 ? {
-                    view: { ...state.view, activeTab: tab },
+                    view: {
+                      ...state.view,
+                      activeTab: tab,
+                      // Same cleanup applyCommand('show_itinerary_tab') does, so
+                      // the document does not reappear when the user returns.
+                      detailShipExperienceId:
+                        tab === 'ship_details' ? state.view.detailShipExperienceId : undefined,
+                    },
                     hint: null,
                     source: 'user',
                     lastCorrelationId: null,

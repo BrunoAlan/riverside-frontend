@@ -935,6 +935,56 @@ describe('show_itinerary_tab', () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it('parses the ship_details tab', () => {
+    const result = UiCommand.parse({
+      type: 'show_itinerary_tab',
+      correlationId: 'c9',
+      payload: { tab: 'ship_details' },
+    });
+    if (result.type !== 'show_itinerary_tab') throw new Error('discriminator failed');
+    expect(result.payload.tab).toBe('ship_details');
+  });
+});
+
+describe('show_ship_experience', () => {
+  it('parses with a known experience id', () => {
+    const out = UiCommand.parse({
+      type: 'show_ship_experience',
+      correlationId: 'se1',
+      payload: { experience_id: 'culinary' },
+    });
+    if (out.type !== 'show_ship_experience') throw new Error('discriminator failed');
+    expect(out.payload.experience_id).toBe('culinary');
+  });
+
+  it('parses with a null experience_id', () => {
+    const out = UiCommand.parse({
+      type: 'show_ship_experience',
+      correlationId: 'se2',
+      payload: { experience_id: null },
+    });
+    if (out.type !== 'show_ship_experience') throw new Error('discriminator failed');
+    expect(out.payload.experience_id).toBeNull();
+  });
+
+  it('rejects an unknown experience_id', () => {
+    const out = UiCommand.safeParse({
+      type: 'show_ship_experience',
+      correlationId: 'se3',
+      payload: { experience_id: 'wine_tasting' },
+    });
+    expect(out.success).toBe(false);
+  });
+
+  it('rejects a missing experience_id', () => {
+    const out = UiCommand.safeParse({
+      type: 'show_ship_experience',
+      correlationId: 'se4',
+      payload: {},
+    });
+    expect(out.success).toBe(false);
+  });
 });
 
 describe('command envelope source', () => {
