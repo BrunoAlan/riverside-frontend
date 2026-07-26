@@ -255,13 +255,14 @@ Muestra el detalle de una ciudad concreta del itinerario.
 
 ## Tabla resumen
 
-| `type`                    | payload (resumen)              |
-| ------------------------- | ------------------------------ |
-| `show_discovery_canvas`   | `{}` (opcional)                |
-| `soft_redirect`           | `{ reason_code, missing? }`    |
-| `show_itinerary_options`  | `{ itinerary: ItineraryFull }` |
-| `show_destination_detail` | `{ destination, images[] }`    |
-| `set_booking_summary`     | `BookingSummarySnapshot`       |
-| `show_cabin_options`      | `{ cabins: Cabin[] }`          |
-| `show_cabin_detail`       | `{ cabin_id: string \| null }` |
-| `show_city_detail`        | `{ city_id: string \| null }`  |
+| `type`                    | payload (resumen)                   |
+| ------------------------- | ----------------------------------- |
+| `show_discovery_canvas`   | `{}` (opcional)                     |
+| `soft_redirect`           | `{ reason_code, missing? }`         |
+| `show_itinerary_options`  | `{ itinerary: ItineraryFull }`      |
+| `show_destination_detail` | `{ destination, images[] }`         |
+| `set_booking_summary`     | `BookingSummarySnapshot`            |
+| `show_cabin_options`      | `{ cabins: Cabin[] }`               |
+| `show_cabin_detail`       | `{ cabin_id: string \| null }`      |
+| `show_city_detail`        | `{ city_id: string \| null }`       |
+| `show_ship_experience`    | `{ experience_id: string \| null }` |

@@ -93,6 +93,26 @@ El usuario abre el modal de resumen del itinerario (botón "Itinerary Summary").
 
 > El cierre del modal es puramente local (no emite intent).
 
+### Ship details
+
+Fuente: [`components/panels/itinerary/itinerary-panel.tsx`](../components/panels/itinerary/itinerary-panel.tsx).
+
+#### 9. `view_ship_details`
+
+El usuario entra a la tab Ship details, o cierra un documento de experiencia.
+
+- **entities:** `{ itinerary_name?: string }`
+
+#### 10. `explore_ship_experience`
+
+El usuario abre un documento de experiencia a bordo.
+
+- **entities:** `{ experience_id: 'culinary' | 'spa_fitness' }`
+
+> El front abre y cierra el documento localmente (data moqueada en `lib/ship/`);
+> el intent sólo le da contexto al agente. Contrato completo:
+> [`docs/contracts/ship-details.md`](../docs/contracts/ship-details.md).
+
 ## Ejemplo completo
 
 ```json
@@ -110,13 +130,15 @@ El usuario abre el modal de resumen del itinerario (botón "Itinerary Summary").
 
 ## Tabla resumen
 
-| `intent`                 | entities                 | Disparo (acción del usuario)            | Comando que vuelve                                 |
-| ------------------------ | ------------------------ | --------------------------------------- | -------------------------------------------------- |
-| `explore_destination`    | `{ destination_id }`     | Abrir detalle de ciudad                 | `show_city_detail` / `show_destination_detail`     |
-| `view_itinerary`         | `{ itinerary_name? }`    | Cerrar detalle de ciudad                | —                                                  |
-| `explore_experience`     | `{ experience_id }`      | **Expandir** tarjeta de experience      | `show_experience_detail`                           |
-| `select_experience`      | `{ experience_id, day }` | **Confirm** en la tarjeta (add to cart) | `add_experience_to_basket` + `show_basket_summary` |
-| `explore_cabin`          | `{ cabin_id }`           | Abrir detalle de cabina                 | `show_cabin_detail`                                |
-| `view_cabin_selection`   | _(ninguna)_              | Cerrar detalle de cabina                | —                                                  |
-| `select_cabin`           | `{ cabin_id }`           | Seleccionar cabina (add to cart)        | `add_cabin_to_basket` + `show_basket_summary`      |
-| `view_itinerary_summary` | _(ninguna)_              | Abrir modal Itinerary Summary           | `show_itinerary_summary`                           |
+| `intent`                  | entities                 | Disparo (acción del usuario)                    | Comando que vuelve                                 |
+| ------------------------- | ------------------------ | ----------------------------------------------- | -------------------------------------------------- |
+| `explore_destination`     | `{ destination_id }`     | Abrir detalle de ciudad                         | `show_city_detail` / `show_destination_detail`     |
+| `view_itinerary`          | `{ itinerary_name? }`    | Cerrar detalle de ciudad                        | —                                                  |
+| `explore_experience`      | `{ experience_id }`      | **Expandir** tarjeta de experience              | `show_experience_detail`                           |
+| `select_experience`       | `{ experience_id, day }` | **Confirm** en la tarjeta (add to cart)         | `add_experience_to_basket` + `show_basket_summary` |
+| `explore_cabin`           | `{ cabin_id }`           | Abrir detalle de cabina                         | `show_cabin_detail`                                |
+| `view_cabin_selection`    | _(ninguna)_              | Cerrar detalle de cabina                        | —                                                  |
+| `select_cabin`            | `{ cabin_id }`           | Seleccionar cabina (add to cart)                | `add_cabin_to_basket` + `show_basket_summary`      |
+| `view_itinerary_summary`  | _(ninguna)_              | Abrir modal Itinerary Summary                   | `show_itinerary_summary`                           |
+| `view_ship_details`       | `{ itinerary_name? }`    | Entrar a la tab Ship details / cerrar documento | —                                                  |
+| `explore_ship_experience` | `{ experience_id }`      | Abrir un documento de experiencia a bordo       | —                                                  |
