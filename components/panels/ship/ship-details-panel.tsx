@@ -40,7 +40,10 @@ export function ShipDetailsPanel({
         {/* self-start keeps the card hugging its content instead of stretching to
             the panel height, the way the amenities and experiences cards do. */}
         <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-[2] flex-col gap-4 self-start rounded-2xl p-5 shadow-none">
-          <div className="h-80 shrink-0">
+          {/* Height tracks width so the hero keeps a sane shape on any screen —
+              a fixed height turns into a ~4:1 letterbox on a wide monitor. The
+              min/max clamp it on very small and very large viewports. */}
+          <div className="aspect-[5/2] max-h-[34rem] min-h-72 w-full shrink-0">
             <ShipGallery images={ship.gallery} alt={ship.name} />
           </div>
           <h2 className="font-display text-primary text-4xl">{ship.name}</h2>

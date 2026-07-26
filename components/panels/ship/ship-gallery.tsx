@@ -18,11 +18,14 @@ export function ShipGallery({ images, alt }: { images: string[]; alt: string }) 
           src={activeSrc}
           alt={alt}
           fill
-          sizes="(max-width: 1024px) 100vw, 640px"
+          sizes="(max-width: 1024px) 100vw, 60vw"
           className="object-cover"
         />
       </div>
       {images.length > 1 && (
+        // The thumbnails split whatever height the hero has, so the column stays
+        // flush with it instead of clipping on short viewports or leaving a gap
+        // on tall ones.
         <div className="flex w-32 shrink-0 flex-col gap-3 overflow-hidden">
           {images.map((src, index) =>
             index === activeIndex ? null : (
@@ -32,7 +35,7 @@ export function ShipGallery({ images, alt }: { images: string[]; alt: string }) 
                 aria-label={`Show image ${index + 1}`}
                 onClick={() => setActiveIndex(index)}
                 className={cn(
-                  'relative h-28 w-full shrink-0 cursor-pointer overflow-hidden rounded-xl',
+                  'relative min-h-0 w-full flex-1 cursor-pointer overflow-hidden rounded-xl',
                   'opacity-90 transition hover:opacity-100'
                 )}
               >
