@@ -36,12 +36,14 @@ export function ItineraryPanel({ view }: ItineraryPanelProps) {
       if (tab !== 'overview' && detailCityId) {
         // Full-view replace, so every field we mean to keep is named. The open
         // experience detail carries over deliberately — the user was reading it
-        // on the map and the grid can show the same one.
+        // on the map and the grid can show the same one. The ship details
+        // document only carries over when landing on that tab, matching what
+        // applyCommand('show_itinerary_tab') does for the agent path.
         setViewFromUser({
-          type: 'itinerary',
-          itinerary,
+          ...view,
           activeTab: tab,
-          detailExperienceId,
+          detailCityId: undefined,
+          detailShipExperienceId: tab === 'ship_details' ? detailShipExperienceId : undefined,
         });
       } else {
         setItineraryTab(tab);
@@ -67,11 +69,12 @@ export function ItineraryPanel({ view }: ItineraryPanelProps) {
     [
       activeTab,
       detailCityId,
-      detailExperienceId,
+      detailShipExperienceId,
       itinerary,
       setItineraryTab,
       setViewFromUser,
       sendIntent,
+      view,
     ]
   );
 
@@ -80,27 +83,22 @@ export function ItineraryPanel({ view }: ItineraryPanelProps) {
   // not a request: the panel does not wait for a command to move.
   const handleOpenShipExperience = useCallback(
     (id: ShipExperienceId) => {
-      setViewFromUser({
-        type: 'itinerary',
-        itinerary,
-        activeTab: 'ship_details',
-        detailShipExperienceId: id,
-      });
+      setViewFromUser({ ...view, activeTab: 'ship_details', detailShipExperienceId: id });
       void sendIntent('explore_ship_experience', {
         entities: { experience_id: id },
         userMessage: `User opened the ${id} document`,
       });
     },
-    [itinerary, setViewFromUser, sendIntent]
+    [view, setViewFromUser, sendIntent]
   );
 
   const handleCloseShipExperience = useCallback(() => {
-    setViewFromUser({ type: 'itinerary', itinerary, activeTab: 'ship_details' });
+    setViewFromUser({ ...view, detailShipExperienceId: undefined });
     void sendIntent('view_ship_details', {
       entities: { itinerary_name: itinerary?.name },
       userMessage: 'User closed the ship experience document',
     });
-  }, [itinerary, setViewFromUser, sendIntent]);
+  }, [view, itinerary, setViewFromUser, sendIntent]);
 
   return (
     <div className="absolute inset-0">

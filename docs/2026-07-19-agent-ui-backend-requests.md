@@ -34,6 +34,9 @@ Cada command trae `{ type, payload, correlationId }`. Payloads exactos:
 | `update_booking_form` | `{ guests: [{ index, first_name?, last_name?, email?, country_code?, phone? }] }` — ver pedido 2.11 |
 | `close_booking_form` | `{}` — ver pedido 2.11 |
 
+> Nota: `show_itinerary_tab` ganó un tercer valor de `tab` (`'ship_details'`)
+> después de esta fecha. Ver `docs/contracts/ship-details.md` para el shape vigente.
+
 Notas de comportamiento:
 
 - `show_experience_detail` funciona desde cualquier tab: si la excursión no está a la

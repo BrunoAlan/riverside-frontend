@@ -20,7 +20,6 @@ export function ShipGallery({ images, alt }: { images: string[]; alt: string }) 
           fill
           sizes="(max-width: 1024px) 100vw, 640px"
           className="object-cover"
-          priority
         />
       </div>
       {images.length > 1 && (

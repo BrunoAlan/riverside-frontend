@@ -25,7 +25,7 @@ export function ShipExperienceModal({ experience, onClose }: ShipExperienceModal
       {experience && (
         <DialogPrimitive.Content
           onInteractOutside={(event) => event.preventDefault()}
-          className="bg-beige-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 absolute inset-0 overflow-y-auto outline-none"
+          className="bg-beige-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 absolute inset-0 z-30 overflow-y-auto outline-none"
         >
           <div className="relative h-72 w-full shrink-0">
             <Image
