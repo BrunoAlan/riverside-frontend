@@ -50,8 +50,10 @@ export function ShipDetailsPanel({
             {/* Height tracks width so the hero keeps its shape on any screen. No
                 max-height: pairing one with a fixed aspect ratio let the box drift
                 past 5:2 as the card widened, and object-cover cropped the photo to
-                a sliver. The 1600px cap holds the hero at 443px or less; min-h-72
-                catches the narrow end, where it yields toward less cropping. */}
+                a sliver. At the 1600px cap the card is 1204px and the hero 465px,
+                under the 544px clamp this replaces — which is what lets the clamp
+                go. min-h-72 catches the narrow end, where it yields toward less
+                cropping. */}
             <div className="aspect-[5/2] min-h-72 w-full shrink-0">
               <ShipGallery images={ship.gallery} alt={ship.name} />
             </div>
