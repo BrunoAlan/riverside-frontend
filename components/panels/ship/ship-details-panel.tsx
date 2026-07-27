@@ -44,10 +44,15 @@ export function ShipDetailsPanel({
             not the 1400 the cabin and package panels use: a 1400 cap would catch
             a 1512px laptop, landing the card at 1004px where it renders 1020
             today. */}
-        <div className="mx-auto flex w-full max-w-[1600px] gap-4">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 xl:flex-row">
           {/* self-start keeps the card hugging its content instead of stretching to
               the panel height, the way the amenities and experiences cards do. */}
-          <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-[2] flex-col gap-4 self-start rounded-2xl p-5 shadow-none">
+          {/* xl: on flex-[2] and self-start is load-bearing, not cosmetic. flex-[2]
+              is flex-basis:0%, and in the flex-col container below xl an item with
+              a zero basis has no free space to grow into — the card collapses to
+              zero height. self-start would likewise pin it to the left edge at its
+              intrinsic width once the container is a column. */}
+          <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-col gap-4 rounded-2xl p-5 shadow-none xl:flex-[2] xl:self-start">
             {/* Height tracks width so the hero keeps its shape on any screen. No
                 max-height: pairing one with a fixed aspect ratio let the box drift
                 past 5:2 as the card widened, and object-cover cropped the photo to
@@ -73,7 +78,10 @@ export function ShipDetailsPanel({
               {readMore ? 'Read less' : 'Read more'}
             </Button>
           </Card>
-          <div className="flex w-[380px] shrink-0 flex-col gap-4">
+          {/* Grid at every width with a changing column count, rather than flex
+              below xl and something else above it. Side by side when stacked: two
+              full-width cards under the hero make the scroll long for no gain. */}
+          <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 xl:w-[380px] xl:shrink-0 xl:grid-cols-1">
             <ShipAmenitiesCard amenities={ship.amenities} />
             <ShipExperiencesCard experiences={ship.experiences} onOpen={onOpenExperience} />
           </div>
