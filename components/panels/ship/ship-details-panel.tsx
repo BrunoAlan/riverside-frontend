@@ -41,8 +41,9 @@ export function ShipDetailsPanel({
       >
         {/* The card's width sets the hero's height, so letting it grow without
             limit is what cropped the photo to a band on wide monitors. 1600 and
-            not the 1400 the cabin and package panels use: at 1400 the card lands
-            at 908px, narrower than it renders on a 1512px laptop today. */}
+            not the 1400 the cabin and package panels use: a 1400 cap would catch
+            a 1512px laptop, landing the card at 1004px where it renders 1020
+            today. */}
         <div className="mx-auto flex w-full max-w-[1600px] gap-4">
           {/* self-start keeps the card hugging its content instead of stretching to
               the panel height, the way the amenities and experiences cards do. */}
