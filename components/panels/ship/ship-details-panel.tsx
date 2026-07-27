@@ -27,9 +27,9 @@ export function ShipDetailsPanel({
     ship.experiences.find((experience) => experience.id === openExperienceId) ?? null;
 
   return (
-    // The root stays a non-scrolling positioning context so the document modal
-    // added in Task 4 can sit at `absolute inset-0` without being dragged around
-    // by this panel's scroll offset — the same shape PanelCabinSelection uses.
+    // Root vs. scroll area stay split so the scrolling half can go `inert` while
+    // the document is open — the document itself is portaled to the app root and
+    // no longer positions against this panel.
     <div className="relative h-full w-full overflow-hidden">
       {/* pt-20 clears the tab pill bar; pl-18 clears the chat controls column at
           the bottom left — the same clearance ExcursionsPanel uses. */}
