@@ -34,7 +34,9 @@ export function ShipDetailsPanel({
       {/* pt-20 clears the tab pill bar; pl-18 clears the chat controls column at
           the bottom left — the same clearance ExcursionsPanel uses. ChatDock
           anchors those controls at `bottom-4 left-4` with no breakpoints, so the
-          lane is the same width at every viewport and needs no responsive pass. */}
+          closed-controls lane is 72px at every width. The open overlay is a wider
+          lane (CHAT_DOCK_OPEN_LANE_PX, 424px) that this panel does not clear —
+          same as ExcursionsPanel, out of scope here. */}
       <div
         className="scrollbar-hide h-full overflow-y-auto pt-20 pr-6 pb-6 pl-18"
         inert={openExperience != null}
@@ -45,13 +47,13 @@ export function ShipDetailsPanel({
             a 1512px laptop, landing the card at 1004px where it renders 1020
             today. */}
         <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 xl:flex-row">
-          {/* self-start keeps the card hugging its content instead of stretching to
-              the panel height, the way the amenities and experiences cards do. */}
-          {/* xl: on flex-[2] and self-start is load-bearing, not cosmetic. flex-[2]
-              is flex-basis:0%, and in the flex-col container below xl an item with
-              a zero basis has no free space to grow into — the card collapses to
-              zero height. self-start would likewise pin it to the left edge at its
-              intrinsic width once the container is a column. */}
+          {/* xl:self-start is the prefix that matters. Above xl it keeps the card
+              hugging its content instead of stretching to the panel height, the way
+              the amenities and experiences cards do. Below xl the container is a
+              column, where align-self acts horizontally — unprefixed, it would
+              shrink the card to its content instead of spanning the wrapper.
+              flex-[2] and the sidebar's shrink-0 carry the prefix because they are
+              meaningless in column direction, not because they break anything. */}
           <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-col gap-4 rounded-2xl p-5 shadow-none xl:flex-[2] xl:self-start">
             {/* Height tracks width so the hero keeps its shape on any screen. No
                 max-height: pairing one with a fixed aspect ratio let the box drift

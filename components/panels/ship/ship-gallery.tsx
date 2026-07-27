@@ -18,7 +18,7 @@ export function ShipGallery({ images, alt }: { images: string[]; alt: string }) 
           src={activeSrc}
           alt={alt}
           fill
-          sizes="(max-width: 1024px) 100vw, 60vw"
+          sizes="(max-width: 1280px) 100vw, 1024px"
           className="object-cover"
         />
       </div>

@@ -55,7 +55,7 @@ export function ShipExperienceModal({
           {/* Sticky so the other document stays one tap away from anywhere in
               a seven-section read. Opaque background: the sections scroll
               underneath it. */}
-          <div className="bg-beige-200 sticky top-0 z-10 flex flex-wrap gap-2 px-6 py-3 sm:px-8">
+          <div className="bg-beige-200 sticky top-0 z-10 flex flex-wrap gap-2 px-6 py-3 lg:px-8">
             {experiences.map((item) => {
               const active = item.id === experience.id;
               return (
@@ -76,7 +76,7 @@ export function ShipExperienceModal({
               );
             })}
           </div>
-          <div className="flex flex-col gap-12 p-6 pt-4 sm:p-8 sm:pt-4">
+          <div className="flex flex-col gap-12 p-6 pt-4 lg:p-8 lg:pt-4">
             <DialogTitle className="font-display text-primary text-4xl">
               {experience.label}
             </DialogTitle>
