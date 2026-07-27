@@ -13,13 +13,18 @@ on. The tab looks correct at ~1500px and degrades in both directions from there.
 `ShipDetailsPanel` sizes the gallery box with `aspect-[5/2]` and caps it with
 `max-h-[34rem]`. The two fight each other:
 
-| Viewport | Card width | Height at 5:2 | Actual height | Real ratio |
-| -------- | ---------- | ------------- | ------------- | ---------- |
-| 1512     | 1020       | 408           | 408           | 5:2        |
-| 1920     | 1428       | 571           | 544 (capped)  | 2.6:1      |
-| 2560     | 2068       | 827           | 544 (capped)  | 3.8:1      |
+| Viewport | Card | Hero box | Height at 5:2 | Actual height | Real ratio |
+| -------- | ---- | -------- | ------------- | ------------- | ---------- |
+| 1512     | 1020 | 978      | 391           | 391           | 5:2        |
+| 1920     | 1428 | 1386     | 554           | 544 (capped)  | 2.55:1     |
+| 2560     | 2068 | 2026     | 810           | 544 (capped)  | 3.7:1      |
 
-Card width is `viewport − 96 (pl-18 + pr-6) − 16 (gap) − 380 (sidebar)`.
+On `main` the scroll container is itself the flex row, so the card is
+`viewport − 96 (pl-18 + pr-6) − 16 (gap) − 380 (sidebar)`. The hero sits inside
+the card's own box: subtract a further 42 for `p-5` (40) and the `border` that
+`components/ui/card.tsx:9` puts on every Card and this panel does not override.
+That 42 is easy to forget and worth 17px of hero height — the first draft of
+this spec forgot it.
 
 Once the height caps, the box keeps widening while the height holds, so the box
 ratio drifts past 5:2 and `object-cover` crops the photo to a band. Nothing is
@@ -55,16 +60,21 @@ The content stops growing at 1600px and centers past it.
 1600 rather than the 1400 used by the cabin and package panels, because the cap
 determines the hero's final size:
 
-| Cap  | Card at cap | Hero height | vs. today at 1512 |
-| ---- | ----------- | ----------- | ----------------- |
-| 1400 | 908         | 363         | smaller           |
-| 1600 | 1108        | 443         | larger            |
+The cap sits on the content wrapper, inside the scroll container's padding, so
+the padding does not come out of it: at the cap the wrapper is a full 1600 and
+the card is `1600 − 380 − 16 = 1204`, hero box `1204 − 42 = 1162`.
 
-A 1400 cap would fix the wide screen by shrinking every screen below it,
-including the one the tab was designed on. At 1600 the author's 1512 viewport
-sits below the cap and renders identically to today.
+| Cap  | Card at cap | Hero height | Author's 1512 viewport      |
+| ---- | ----------- | ----------- | --------------------------- |
+| 1400 | 1004        | 385         | capped — hero 385, now 391  |
+| 1600 | 1204        | 465         | under the cap — hero 391    |
 
-The cap also retires the conflict outright: the hero tops out at 443px, so the
+A 1400 cap catches the author's screen: 1512 leaves 1416 of usable width, more
+than 1400, so the wrapper clamps and the hero loses 6px against `main`. Small,
+but this spec's third goal is that the current view is preserved *exactly*. At
+1600 the 1512 viewport stays under the cap and renders identically.
+
+The cap also retires the conflict outright: the hero tops out at 465px, so the
 544px `max-h-[34rem]` can no longer bind. It is removed rather than left as dead
 weight — leaving it would preserve exactly the coupling this spec exists to
 delete.
@@ -83,7 +93,7 @@ clearance needs no responsive treatment.
 
 ## 2. One column below `xl` (1280px)
 
-At 1024 the card would be 532px wide and the hero 213px tall, next to a sidebar
+At 1024 the card would be 532px wide and the hero 196px tall, next to a sidebar
 holding 40% of the screen. It fits, but it reads as an afterthought. At 1280 the
 card is 788px, which is the floor where two columns still earn their place.
 
@@ -121,8 +131,8 @@ disappears below 1280.
 hero: aspect-[5/2] min-h-72 w-full shrink-0
 ```
 
-`max-h-[34rem]` is removed (§1). `min-h-72` stays: at 768 the card is 632px
-inside its `p-5`, where 5:2 asks for 253px and the 288px floor wins. That is the
+`max-h-[34rem]` is removed (§1). `min-h-72` stays: at 768 the hero box is 630px
+inside the card, where 5:2 asks for 252px and the 288px floor wins. That is the
 one point in range where the ratio yields, and it yields toward *less* cropping,
 not more — the box gets taller than 5:2, so `object-cover` trims the sides
 slightly instead of the top and bottom.

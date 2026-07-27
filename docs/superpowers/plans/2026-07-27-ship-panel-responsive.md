@@ -77,8 +77,9 @@ In `ship-details-panel.tsx`, replace the opening of the scroll div and its comme
       >
         {/* The card's width sets the hero's height, so letting it grow without
             limit is what cropped the photo to a band on wide monitors. 1600 and
-            not the 1400 the cabin and package panels use: at 1400 the card lands
-            at 908px, narrower than it renders on a 1512px laptop today. */}
+            not the 1400 the cabin and package panels use: a 1400 cap would catch
+            a 1512px laptop, landing the card at 1004px where it renders 1020
+            today. */}
         <div className="mx-auto flex w-full max-w-[1600px] gap-4">
 ```
 
@@ -104,8 +105,10 @@ Replace the hero comment and div:
           {/* Height tracks width so the hero keeps its shape on any screen. No
               max-height: pairing one with a fixed aspect ratio let the box drift
               past 5:2 as the card widened, and object-cover cropped the photo to
-              a sliver. The 1600px cap holds the hero at 443px or less; min-h-72
-              catches the narrow end, where it yields toward less cropping. */}
+              a sliver. At the 1600px cap the card is 1204px and the hero 465px,
+              under the 544px clamp this replaces — which is what lets the clamp
+              go. min-h-72 catches the narrow end, where it yields toward less
+              cropping. */}
           <div className="aspect-[5/2] min-h-72 w-full shrink-0">
 ```
 
@@ -233,7 +236,7 @@ Line 29, replace `w-32` with `w-28 xl:w-32`:
         <div className="flex w-28 shrink-0 flex-col gap-3 overflow-hidden xl:w-32">
 ```
 
-At 768 the card is 632px inside its padding, where 128px of thumbnails is 20% of it; 112px is ~18%.
+At 768 the hero box is 630px inside the card, where 128px of thumbnails is 20% of it; 112px is ~18%.
 
 - [ ] **Step 2: Match the image `sizes` hint to the new widths**
 
@@ -334,10 +337,23 @@ git commit -m "fix(ship): stop the experience modal crowding itself at 768px"
 
 ## Notes for the implementer
 
-The spec's arithmetic, so you can check your own work: card width is
-`viewport − 96 (pl-18 + pr-6) − 16 (gap) − 380 (sidebar)`, and the hero is that
-divided by 2.5. At the 1600 cap: `1600 − 492 = 1108`, hero `443px`. If your hero
-measures taller than ~445px at any width, the cap is not applying.
+The arithmetic, so you can check your own work. Two subtractions are easy to
+miss and the first draft of the spec missed both:
 
-`min-h-72` is 288px. It only binds below ~816px viewport, where 5:2 would ask for
-less. That is intentional and is the single point where the ratio yields.
+- The cap sits on the content wrapper, **inside** the scroll container's
+  `pl-18 pr-6`. That 96px does not come out of the cap — at the cap the wrapper
+  is a full 1600.
+- The hero sits inside the Card's own box: subtract 42 more for `p-5` (40) and
+  the `border` (2) that `components/ui/card.tsx:9` sets and this panel does not
+  override.
+
+So: wrapper = `min(1600, viewport − 96)`; card = `wrapper − 380 − 16`; hero box =
+`card − 42`; hero height = `hero box × 2/5`.
+
+At the cap: `1600 − 396 = 1204` card, `1162` hero box, **465px** hero. If your
+hero measures taller than ~467px at any width, the cap is not applying. At a
+1512px viewport it should measure 391px, unchanged from `main`.
+
+`min-h-72` is 288px. In the stacked layout the hero box is `viewport − 138`, so
+the floor binds below ~858px viewport, where 5:2 would ask for less. That is
+intentional and is the single point where the ratio yields.
