@@ -26,7 +26,7 @@ export function ShipGallery({ images, alt }: { images: string[]; alt: string }) 
         // The thumbnails split whatever height the hero has, so the column stays
         // flush with it instead of clipping on short viewports or leaving a gap
         // on tall ones.
-        <div className="flex w-32 shrink-0 flex-col gap-3 overflow-hidden">
+        <div className="flex w-28 shrink-0 flex-col gap-3 overflow-hidden xl:w-32">
           {images.map((src, index) =>
             index === activeIndex ? null : (
               <button
@@ -39,7 +39,13 @@ export function ShipGallery({ images, alt }: { images: string[]; alt: string }) 
                   'opacity-90 transition hover:opacity-100'
                 )}
               >
-                <Image src={src} alt="" fill sizes="128px" className="object-cover" />
+                <Image
+                  src={src}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1280px) 112px, 128px"
+                  className="object-cover"
+                />
               </button>
             )
           )}
