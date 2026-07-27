@@ -163,11 +163,13 @@ With Task 1 merged, load `Ship details tab` at **768 × 1024**. The card is sque
 - [ ] **Step 3: Move the card's flex properties behind `xl:`**
 
 ```tsx
-        {/* xl: on flex-[2] and self-start is load-bearing, not cosmetic. flex-[2]
-            is flex-basis:0%, and in the flex-col container below xl an item with
-            a zero basis has no free space to grow into — the card collapses to
-            zero height. self-start would likewise pin it to the left edge at its
-            intrinsic width once the container is a column. */}
+        {/* xl:self-start is the prefix that matters. Above xl it keeps the card
+            hugging its content instead of stretching to the panel height, the way
+            the amenities and experiences cards do. Below xl the container is a
+            column, where align-self acts horizontally — unprefixed, it would
+            shrink the card to its content instead of spanning the wrapper.
+            flex-[2] and the sidebar's shrink-0 carry the prefix because they are
+            meaningless in column direction, not because they break anything. */}
         <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-col gap-4 rounded-2xl p-5 shadow-none xl:flex-[2] xl:self-start">
 ```
 
@@ -213,8 +215,8 @@ git commit -m "feat(ship): collapse the panel to one column below 1280px
 
 Two columns stop earning their place under 1280, where the card is squeezed
 under 790px beside a 380px sidebar. The flex properties move behind xl:
-because flex-[2] is a zero basis, which collapses the card to nothing in a
-column container."
+because align-self acts on the cross axis, which is horizontal in a column
+container — unprefixed, self-start would shrink the card to its content."
 ```
 
 ---
@@ -287,16 +289,25 @@ git commit -m "fix(ship): keep the gallery thumbnails from crowding a narrow car
 Line 58. Three pills fit a 706px row today, but the row cannot wrap, so a fourth document would overflow it. Add `flex-wrap` and drop the padding at the narrow end:
 
 ```tsx
-          <div className="bg-beige-200 sticky top-0 z-10 flex flex-wrap gap-2 px-6 py-3 sm:px-8">
+          <div className="bg-beige-200 sticky top-0 z-10 flex flex-wrap gap-2 px-6 py-3 lg:px-8">
 ```
+
+`lg:` and not `sm:`. `sm:` is 640px, below the 768px floor of the supported
+range, so an `sm:` override would never apply anywhere in range and the change
+would be inert. 1024 is also where `ship-experience-section.tsx:15` stops
+stacking its sections, so padding and layout change together.
 
 - [ ] **Step 2: Drop the body padding at the narrow end**
 
 Line 79. `p-8` puts 64px of horizontal padding into what is a ~706px column at 768:
 
 ```tsx
-          <div className="flex flex-col gap-12 p-6 pt-4 sm:p-8 sm:pt-4">
+          <div className="flex flex-col gap-12 p-6 pt-4 lg:p-8 lg:pt-4">
 ```
+
+Keep the `pt-4` override on both sides of the breakpoint. Written as
+`p-6 pt-4 lg:p-8` alone, the shorthand eats the top override above 1024 and the
+dialog title drops 16px.
 
 - [ ] **Step 3: Verify both documents**
 
@@ -304,8 +315,8 @@ Load `Ship details — culinary document` (7 sections) and `Ship details — wel
 
 | Width | Expect |
 | ----- | ------ |
-| 768 | Modal ~706px. Sections stacked **text above image** — the JSX puts the text div first (`ship-experience-section.tsx:19`) and `lg:flex-row` is off below 1024. Switcher pills on one row, not clipped. Body padding visibly tighter. |
-| 1024 | First width where `lg:` engages, so sections go **side by side**, alternating sides every other section. Modal is ~942px here. |
+| 768 | Modal ~706px. Sections stacked **text above image** — the JSX puts the text div first (`ship-experience-section.tsx:19`) and `lg:flex-row` is off below 1024. Switcher pills on one row, not clipped. Body padding 24px, visibly tighter than the 32px above 1024. |
+| 1024 | First width where `lg:` engages: sections go **side by side** alternating sides, and the padding widens to 32px in the same step. Modal is ~942px here. |
 | 1512 | Identical to `main`. Sections alternate left/right. |
 | 2560 | Modal still capped at 1100px and centered. |
 

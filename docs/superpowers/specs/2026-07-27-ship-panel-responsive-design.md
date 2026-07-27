@@ -2,8 +2,8 @@
 
 The Ship details tab was built against a single width band. On a wider monitor
 than the author's the hero photo collapses into a horizontal sliver; below
-~1100px the two-column layout has no room to work. This makes the section adapt
-across the range the app actually targets: 768px to ultrawide.
+1280px the two-column layout stops earning its place (§2). This makes the
+section adapt across the range the app actually targets: 768px to ultrawide.
 
 Reported by a teammate whose screen is wider than the one the tab was designed
 on. The tab looks correct at ~1500px and degrades in both directions from there.
@@ -108,22 +108,30 @@ Stacked, the amenities and experiences cards sit side by side rather than
 stacking again — two full-width cards under the hero make the scroll long for no
 gain.
 
-**The flex properties must move behind `xl:`.** The card carries `flex-[2]`,
-which is `flex-basis: 0%`. In a `flex-col` container of automatic height a
-zero-basis item has no free space to grow into and collapses to zero height. The
-same applies to the sidebar's `shrink-0`, which in column direction constrains
-height instead of width, and to the card's `self-start`, which in column
-direction pins the card to the left edge at its intrinsic width.
+**The flex properties move behind `xl:`.** `self-start` is the one that matters.
+`align-self` acts on the cross axis, which in the column layout is horizontal —
+left unprefixed it would shrink the card to its content width instead of
+spanning the wrapper.
 
-| Class        | Now         | After           |
-| ------------ | ----------- | --------------- |
-| `flex-[2]`   | always      | `xl:flex-[2]`   |
-| `self-start` | always      | `xl:self-start` |
-| `shrink-0`   | always      | `xl:shrink-0`   |
-| `min-w-0`    | always      | always          |
+| Class        | Now    | After           | Why                                    |
+| ------------ | ------ | --------------- | -------------------------------------- |
+| `self-start` | always | `xl:self-start` | Cross-axis; would shrink-fit in column  |
+| `flex-[2]`   | always | `xl:flex-[2]`   | Inert in column direction               |
+| `shrink-0`   | always | `xl:shrink-0`   | Inert in column direction               |
+| `min-w-0`    | always | always          | Still needed for truncation             |
 
-This is a correctness requirement, not a refinement. Without it the card
-disappears below 1280.
+`flex-[2]` and `shrink-0` act on the main axis, and a column container with
+automatic height has no free space to distribute in either direction. They take
+the prefix so the class list says what it means, not because they break
+anything.
+
+> An earlier draft of this spec claimed `flex-[2]` (`flex-basis: 0%`) would
+> collapse the card to zero height in the column layout, and called that a
+> correctness requirement. That is false: flex items default to
+> `min-height: auto`, which gives them a content-based minimum, and an
+> auto-height column container is sized by its content.
+> `ship-experience-section.tsx:19` uses `flex-1` in a column container below
+> `lg` and renders fine — the counterexample was in the repo the whole time.
 
 ## 3. Hero and gallery
 
@@ -148,8 +156,14 @@ Two fixes for the narrow end, where `w-[92vw]` yields ~706px at 768:
 
 - The sticky document switcher gets `flex-wrap`. Three pills at `px-5` fit at
   706px today, but a fourth document would overflow a row that cannot wrap.
-- `p-8` → `p-6 sm:p-8` on the body, and `px-8` → `px-6 sm:px-8` on the switcher,
+- `p-8` → `p-6 lg:p-8` on the body, and `px-8` → `px-6 lg:px-8` on the switcher,
   so 64px of horizontal padding does not eat a 706px column.
+
+`lg:` and not `sm:`. The first draft used `sm:`, which is 640px — below the
+768px floor of the supported range, so the override never applied anywhere in
+range and the change was inert. 1024 is the right breakpoint on its own merits
+too: it is where `ship-experience-section.tsx:15` stops stacking its sections,
+so the tighter padding and the stacked layout begin together.
 
 The modal hero stays `h-72`. It is measured against the modal's own capped
 width, not the viewport, so it does not drift.
@@ -173,8 +187,5 @@ render identically.
 | File                        | Change                                          |
 | --------------------------- | ----------------------------------------------- |
 | `ship-details-panel.tsx`    | Scroll/content split, 1600 cap, `xl:` breakpoint, hero clamp removal |
-| `ship-gallery.tsx`          | Thumbnail column `w-28 xl:w-32`                 |
+| `ship-gallery.tsx`          | Thumbnail column `w-28 xl:w-32`, hero `sizes` hint |
 | `ship-experience-modal.tsx` | Switcher wrap, narrow-end padding               |
-
-The uncommitted `max-w-[1400px]` on `fix/ship-panel-max-width` is superseded by
-§1, not extended by it.
