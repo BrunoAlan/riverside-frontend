@@ -32,38 +32,48 @@ export function ShipDetailsPanel({
     // no longer positions against this panel.
     <div className="relative h-full w-full overflow-hidden">
       {/* pt-20 clears the tab pill bar; pl-18 clears the chat controls column at
-          the bottom left — the same clearance ExcursionsPanel uses. */}
+          the bottom left — the same clearance ExcursionsPanel uses. ChatDock
+          anchors those controls at `bottom-4 left-4` with no breakpoints, so the
+          lane is the same width at every viewport and needs no responsive pass. */}
       <div
-        className="scrollbar-hide flex h-full gap-4 overflow-y-auto pt-20 pr-6 pb-6 pl-18"
+        className="scrollbar-hide h-full overflow-y-auto pt-20 pr-6 pb-6 pl-18"
         inert={openExperience != null}
       >
-        {/* self-start keeps the card hugging its content instead of stretching to
-            the panel height, the way the amenities and experiences cards do. */}
-        <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-[2] flex-col gap-4 self-start rounded-2xl p-5 shadow-none">
-          {/* Height tracks width so the hero keeps a sane shape on any screen —
-              a fixed height turns into a ~4:1 letterbox on a wide monitor. The
-              min/max clamp it on very small and very large viewports. */}
-          <div className="aspect-[5/2] max-h-[34rem] min-h-72 w-full shrink-0">
-            <ShipGallery images={ship.gallery} alt={ship.name} />
+        {/* The card's width sets the hero's height, so letting it grow without
+            limit is what cropped the photo to a band on wide monitors. 1600 and
+            not the 1400 the cabin and package panels use: at 1400 the card lands
+            at 908px, narrower than it renders on a 1512px laptop today. */}
+        <div className="mx-auto flex w-full max-w-[1600px] gap-4">
+          {/* self-start keeps the card hugging its content instead of stretching to
+              the panel height, the way the amenities and experiences cards do. */}
+          <Card className="bg-beige-50 border-beige-400/50 flex min-w-0 flex-[2] flex-col gap-4 self-start rounded-2xl p-5 shadow-none">
+            {/* Height tracks width so the hero keeps its shape on any screen. No
+                max-height: pairing one with a fixed aspect ratio let the box drift
+                past 5:2 as the card widened, and object-cover cropped the photo to
+                a sliver. The 1600px cap holds the hero at 443px or less; min-h-72
+                catches the narrow end, where it yields toward less cropping. */}
+            <div className="aspect-[5/2] min-h-72 w-full shrink-0">
+              <ShipGallery images={ship.gallery} alt={ship.name} />
+            </div>
+            <h2 className="font-display text-primary text-4xl">{ship.name}</h2>
+            <p className="text-primary/80 max-w-prose leading-relaxed">
+              {ship.description}
+              {readMore && ` ${ship.descriptionRest}`}
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="self-start rounded-full"
+              onClick={() => setReadMore((value) => !value)}
+            >
+              {readMore ? 'Read less' : 'Read more'}
+            </Button>
+          </Card>
+          <div className="flex w-[380px] shrink-0 flex-col gap-4">
+            <ShipAmenitiesCard amenities={ship.amenities} />
+            <ShipExperiencesCard experiences={ship.experiences} onOpen={onOpenExperience} />
           </div>
-          <h2 className="font-display text-primary text-4xl">{ship.name}</h2>
-          <p className="text-primary/80 max-w-prose leading-relaxed">
-            {ship.description}
-            {readMore && ` ${ship.descriptionRest}`}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="self-start rounded-full"
-            onClick={() => setReadMore((value) => !value)}
-          >
-            {readMore ? 'Read less' : 'Read more'}
-          </Button>
-        </Card>
-        <div className="flex w-[380px] shrink-0 flex-col gap-4">
-          <ShipAmenitiesCard amenities={ship.amenities} />
-          <ShipExperiencesCard experiences={ship.experiences} onOpen={onOpenExperience} />
         </div>
       </div>
       <ShipExperienceModal
