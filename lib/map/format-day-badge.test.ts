@@ -10,8 +10,15 @@ describe('formatDayBadge', () => {
     expect(formatDayBadge(['Day 1', 'Day 3'])).toBe('Days 1 & 3');
   });
 
-  it('truncates three or more days to the first two plus a remainder count', () => {
-    expect(formatDayBadge(['Day 1', 'Day 2', 'Day 6', 'Day 7'])).toBe('Days 1, 2 +2');
+  it('lists three or four days in full', () => {
+    expect(formatDayBadge(['Day 1', 'Day 2', 'Day 6'])).toBe('Days 1, 2, 6');
+    expect(formatDayBadge(['Day 1', 'Day 2', 'Day 6', 'Day 7'])).toBe('Days 1, 2, 6, 7');
+  });
+
+  it('truncates more than four days to the first four plus a remainder count', () => {
+    expect(formatDayBadge(['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'])).toBe(
+      'Days 1, 2, 3, 4 +1'
+    );
   });
 
   it('returns an empty string for no days', () => {
